@@ -1,0 +1,353 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { createPlot, downloadPlot, getLlmSettings, saveLlmKey, sendChat, type ChatMessage, type PlotPayload } from './api';
+
+  type SourceRow = {
+    id: string;
+    name: string;
+    items: string;
+  };
+
+  type PlotResult = {
+    image_png: string;
+    summary: {
+      union_size: number;
+      source_count: number;
+      sets: Array<{ name: string; count: number; percent_of_union: number; label: string }>;
+      regions: Array<{ label: string; count: number; degree: number; percent_of_union: number; value: string; items: string[] }>;
+      pairwise: Array<{ left: string; right: string; count: number; jaccard: number; percent_of_left: number; percent_of_right: number }>;
+      markdown: string;
+    };
+  };
+
+  const id = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+
+  let sources: SourceRow[] = [
+    {
+      id: id(),
+      name: 'Source A',
+      items: 'alpha\nbeta\ngamma\nshared-1\nshared-2'
+    },
+    {
+      id: id(),
+      name: 'Source B',
+      items: 'beta\ndelta\nshared-1\nshared-3'
+    },
+    {
+      id: id(),
+      name: 'Source C',
+      items: 'gamma\nepsilon\nshared-1\nshared-3'
+    }
+  ];
+  let labelMode: PlotPayload['label_mode'] = 'count_percent';
+  let dpi = 300;
+  let result: PlotResult | null = null;
+  let plotLoading = false;
+  let plotError = '';
+  let downloadError = '';
+
+  let apiBaseUrl = 'https://api.openai.com/v1';
+  let model = 'gpt-4o-mini';
+  let apiKey = '';
+  let hasStoredKey = false;
+  let keyStorage = '';
+  let keyMessage = '';
+  let keyError = '';
+
+  let chatInput = 'What is the most important overlap pattern in this result?';
+  let chatMessages: ChatMessage[] = [];
+  let chatLoading = false;
+  let chatError = '';
+  let includeRawContext = false;
+
+  $: nonEmptyRegions = result ? result.summary.regions.filter((region) => region.count > 0) : [];
+  $: topRegions = [...nonEmptyRegions].sort((a, b) => b.count - a.count || a.degree - b.degree || a.label.localeCompare(b.label));
+  $: payload = buildPayload();
+
+  onMount(async () => {
+    try {
+      const settings = await getLlmSettings();
+      apiBaseUrl = settings.api_base_url || apiBaseUrl;
+      model = settings.model || model;
+      hasStoredKey = Boolean(settings.has_key);
+      keyStorage = settings.storage || '';
+    } catch (error) {
+      keyError = error instanceof Error ? error.message : 'Could not load LLM settings';
+    }
+    await generatePlot();
+  });
+
+  function buildPayload(): PlotPayload {
+    return {
+      sources: sources.map((source) => ({ name: source.name, items: source.items })),
+      label_mode: labelMode,
+      dpi
+    };
+  }
+
+  function addSource() {
+    if (sources.length >= 5) return;
+    const nextName = `Source ${String.fromCharCode(65 + sources.length)}`;
+    sources = [...sources, { id: id(), name: nextName, items: '' }];
+  }
+
+  function removeSource(sourceId: string) {
+    if (sources.length <= 1) return;
+    sources = sources.filter((source) => source.id !== sourceId);
+  }
+
+  function itemCount(items: string) {
+    return items
+      .split(/[\n,;\t]+/)
+      .map((value) => value.trim())
+      .filter(Boolean).length;
+  }
+
+  async function generatePlot() {
+    plotLoading = true;
+    plotError = '';
+    try {
+      result = (await createPlot(payload)) as PlotResult;
+    } catch (error) {
+      plotError = error instanceof Error ? error.message : 'Plot generation failed';
+    } finally {
+      plotLoading = false;
+    }
+  }
+
+  async function saveKey() {
+    keyMessage = '';
+    keyError = '';
+    try {
+      const settings = await saveLlmKey({ api_key: apiKey, api_base_url: apiBaseUrl, model });
+      hasStoredKey = Boolean(settings.has_key);
+      keyStorage = settings.storage || '';
+      apiKey = '';
+      keyMessage = keyStorage === 'keyring' ? 'Key saved to the OS keyring.' : 'Key saved to a user-only local file because keyring is unavailable.';
+    } catch (error) {
+      keyError = error instanceof Error ? error.message : 'Could not save API key';
+    }
+  }
+
+  async function downloadPng() {
+    downloadError = '';
+    try {
+      const blob = await downloadPlot(payload);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'shinyvenn-result.png';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      downloadError = error instanceof Error ? error.message : 'Download failed';
+    }
+  }
+
+  function buildChatContext() {
+    if (!result) return 'No plot has been generated yet.';
+    let context = result.summary.markdown;
+    if (includeRawContext) {
+      const samples = sources
+        .map((source) => {
+          const values = source.items
+            .split(/[\n,;\t]+/)
+            .map((value) => value.trim())
+            .filter(Boolean)
+            .slice(0, 80);
+          return `## Raw sample for ${source.name}\n${values.join(', ')}`;
+        })
+        .join('\n\n');
+      context += `\n\n${samples}`;
+    }
+    return context;
+  }
+
+  async function sendChatMessage() {
+    const content = chatInput.trim();
+    if (!content || chatLoading) return;
+    chatError = '';
+    chatInput = '';
+    chatMessages = [...chatMessages, { role: 'user', content }];
+    chatLoading = true;
+    try {
+      const response = await sendChat({
+        messages: chatMessages.slice(-12),
+        result_context: buildChatContext(),
+        api_base_url: apiBaseUrl,
+        model
+      });
+      chatMessages = [...chatMessages, { role: 'assistant', content: response.content }];
+    } catch (error) {
+      chatError = error instanceof Error ? error.message : 'Chat request failed';
+    } finally {
+      chatLoading = false;
+    }
+  }
+</script>
+
+<main class="shell">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Svelte UI · async Python analysis · 300 DPI export</p>
+      <h1>ShinyVenn Lab</h1>
+      <p class="lede">Compare up to five biological, product, or cohort sources with exact intersections and a private-key LLM analysis panel.</p>
+    </div>
+    <div class="hero-card">
+      <span class="metric-label">Union</span>
+      <strong>{result?.summary.union_size ?? '—'}</strong>
+      <span class="metric-label">unique items</span>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <aside class="panel source-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Inputs</p>
+          <h2>Sources</h2>
+        </div>
+        <button class="ghost" on:click={addSource} disabled={sources.length >= 5}>Add</button>
+      </div>
+
+      {#each sources as source, index (source.id)}
+        <article class="source-card" style={`--accent:${['#de5a6f', '#38a7b8', '#f2b84b', '#5fc97a', '#8b6ff7'][index]}`}>
+          <div class="source-topline">
+            <label>
+              <span>Name</span>
+              <input bind:value={source.name} maxlength="80" />
+            </label>
+            <button class="icon-button" on:click={() => removeSource(source.id)} disabled={sources.length <= 1} aria-label="Remove source">×</button>
+          </div>
+          <label>
+            <span>Items</span>
+            <textarea bind:value={source.items} placeholder="Paste newline, comma, semicolon, or tab separated values" />
+          </label>
+          <p class="source-count">{itemCount(source.items)} parsed value(s)</p>
+        </article>
+      {/each}
+
+      <div class="controls">
+        <label>
+          <span>Plot label scale</span>
+          <select bind:value={labelMode}>
+            <option value="count_percent">Count and percent</option>
+            <option value="percent">Percent only</option>
+            <option value="count">Count only</option>
+          </select>
+        </label>
+        <label>
+          <span>PNG DPI</span>
+          <input type="number" min="300" max="600" bind:value={dpi} />
+        </label>
+        <button class="primary" on:click={generatePlot} disabled={plotLoading}>{plotLoading ? 'Rendering…' : 'Render Venn'}</button>
+        <button class="secondary" on:click={downloadPng} disabled={!result}>Download PNG</button>
+        {#if plotError}<p class="error">{plotError}</p>{/if}
+        {#if downloadError}<p class="error">{downloadError}</p>{/if}
+      </div>
+    </aside>
+
+    <section class="panel plot-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Preview</p>
+          <h2>Venn Plot</h2>
+        </div>
+        <span class="pill">{dpi} DPI</span>
+      </div>
+      <div class="plot-frame">
+        {#if result}
+          <img src={result.image_png} alt="Generated Venn plot with exact region table" />
+        {:else}
+          <div class="empty-state">Render a plot to preview it here.</div>
+        {/if}
+      </div>
+
+      {#if result}
+        <div class="summary-grid">
+          {#each result.summary.sets as set}
+            <div class="stat-card">
+              <span>{set.name}</span>
+              <strong>{set.count}</strong>
+              <small>{set.percent_of_union.toFixed(1)}% of union</small>
+            </div>
+          {/each}
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-heading">
+            <h3>Non-empty exact regions</h3>
+            <span>{topRegions.length} region(s)</span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Region</th><th>Items</th><th>% Union</th></tr>
+            </thead>
+            <tbody>
+              {#each topRegions as region}
+                <tr>
+                  <td>{region.label}</td>
+                  <td>{region.count}</td>
+                  <td>{region.percent_of_union.toFixed(1)}%</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      {/if}
+    </section>
+
+    <aside class="panel chat-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">LLM</p>
+          <h2>Ask the Result</h2>
+        </div>
+        <span class:ready={hasStoredKey} class="key-state">{hasStoredKey ? 'Key saved' : 'No key'}</span>
+      </div>
+
+      <div class="key-box">
+        <label>
+          <span>OpenAI-compatible base URL</span>
+          <input bind:value={apiBaseUrl} />
+        </label>
+        <label>
+          <span>Model</span>
+          <input bind:value={model} />
+        </label>
+        <label>
+          <span>API key</span>
+          <input type="password" bind:value={apiKey} placeholder={hasStoredKey ? 'Stored locally; paste to replace' : 'Paste key to save locally'} />
+        </label>
+        <button class="secondary" on:click={saveKey} disabled={!apiKey.trim()}>Save Key Locally</button>
+        {#if keyMessage}<p class="success">{keyMessage}</p>{/if}
+        {#if keyError}<p class="error">{keyError}</p>{/if}
+        {#if keyStorage}<p class="hint">Storage: {keyStorage}. The key is never stored in browser localStorage.</p>{/if}
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" bind:checked={includeRawContext} />
+        <span>Include raw item samples in chat context</span>
+      </label>
+
+      <div class="chat-log" aria-live="polite">
+        {#if chatMessages.length === 0}
+          <p class="empty-chat">Ask about overlap drivers, unique regions, or which source contributes most to the union.</p>
+        {/if}
+        {#each chatMessages as message}
+          <article class:assistant={message.role === 'assistant'} class="chat-bubble">
+            <span>{message.role}</span>
+            <p>{message.content}</p>
+          </article>
+        {/each}
+        {#if chatLoading}<p class="hint">Analyzing current result…</p>{/if}
+      </div>
+
+      <form class="chat-form" on:submit|preventDefault={sendChatMessage}>
+        <textarea bind:value={chatInput} placeholder="Ask the LLM to analyze the generated result" />
+        <button class="primary" disabled={chatLoading || !chatInput.trim()}>{chatLoading ? 'Sending…' : 'Ask'}</button>
+      </form>
+      {#if chatError}<p class="error">{chatError}</p>{/if}
+    </aside>
+  </section>
+</main>

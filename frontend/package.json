@@ -1,0 +1,20 @@
+{
+  "name": "shinyvenn-lab-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@sveltejs/vite-plugin-svelte": "^3.1.2",
+    "vite": "^5.4.0",
+    "svelte": "^4.2.19",
+    "typescript": "^5.5.4"
+  },
+  "devDependencies": {
+    "@tsconfig/svelte": "^5.0.4"
+  }
+}
