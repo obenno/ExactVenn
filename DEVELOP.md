@@ -32,6 +32,13 @@
 - Kept 4- and 5-set diagrams focused on set labels and the all-set overlap value because other schematic high-order overlaps are too crowded for reliable direct labels.
 - Removed the redundant exact-region table from the exported plot because the app already displays the same data in the `Non-empty exact regions` table.
 
+## UI Polish
+
+- Replaced implementation-focused hero copy with scientific-workflow messaging centered on exact intersections, auditable summaries, and manuscript-ready exports.
+- Clarified input labels, placeholders, buttons, and table headings so users understand deduplication, accepted delimiters, export resolution, and the purpose of the intersection table.
+- Aligned UI colors with the publication plot palette and shifted the app shell toward a restrained manuscript-preparation visual tone.
+- Removed user-facing references to framework/runtime details and avoided technical marketing copy in primary descriptions.
+
 ## Remaining Work
 
 - Merge feature work into `dev` first, then merge `dev` into `main` only when release-ready.

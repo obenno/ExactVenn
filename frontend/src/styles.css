@@ -1,18 +1,19 @@
 :root {
-  color: #211c12;
-  background: #1b1710;
-  font-family: "Avenir Next", "Gill Sans", "Trebuchet MS", sans-serif;
+  color: #17212b;
+  background: #101820;
+  font-family: "Source Sans Pro", "Avenir Next", "Gill Sans", "Trebuchet MS", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --paper: #f6f0df;
-  --paper-strong: #fff9e9;
-  --ink: #211c12;
-  --muted: #6d6148;
-  --line: rgba(33, 28, 18, 0.18);
-  --acid: #d7ff67;
-  --coral: #de5a6f;
-  --cyan: #38a7b8;
-  --shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+  --paper: #f7f8f4;
+  --paper-strong: #ffffff;
+  --ink: #17212b;
+  --muted: #5b6874;
+  --line: rgba(23, 33, 43, 0.14);
+  --accent: #0072b2;
+  --accent-strong: #005b8f;
+  --vermillion: #d55e00;
+  --green: #009e73;
+  --shadow: 0 24px 80px rgba(8, 18, 28, 0.22);
 }
 
 * {
@@ -24,9 +25,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, rgba(215, 255, 103, 0.22), transparent 26rem),
-    radial-gradient(circle at bottom right, rgba(56, 167, 184, 0.22), transparent 30rem),
-    linear-gradient(135deg, #1b1710 0%, #2b2417 48%, #14120e 100%);
+    radial-gradient(circle at top left, rgba(0, 114, 178, 0.24), transparent 30rem),
+    radial-gradient(circle at bottom right, rgba(0, 158, 115, 0.16), transparent 32rem),
+    linear-gradient(135deg, #101820 0%, #172330 48%, #0d141b 100%);
 }
 
 button,
@@ -64,21 +65,22 @@ button:disabled {
 .hero h1 {
   margin: 0;
   font-family: "Palatino Linotype", Georgia, serif;
-  font-size: clamp(3rem, 8vw, 7.8rem);
-  letter-spacing: -0.08em;
-  line-height: 0.82;
+  font-size: clamp(3rem, 7vw, 7rem);
+  letter-spacing: -0.06em;
+  line-height: 0.86;
 }
 
 .lede {
   max-width: 760px;
   margin: 18px 0 0;
-  color: rgba(246, 240, 223, 0.78);
-  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  color: rgba(247, 248, 244, 0.8);
+  font-size: clamp(1.02rem, 1.7vw, 1.25rem);
+  line-height: 1.55;
 }
 
 .eyebrow {
   margin: 0 0 8px;
-  color: var(--acid);
+  color: #8fd3ff;
   text-transform: uppercase;
   letter-spacing: 0.16em;
   font-size: 0.74rem;
@@ -88,9 +90,9 @@ button:disabled {
 .hero-card {
   min-width: 180px;
   padding: 22px;
-  border: 1px solid rgba(246, 240, 223, 0.22);
-  border-radius: 28px;
-  background: rgba(246, 240, 223, 0.08);
+  border: 1px solid rgba(247, 248, 244, 0.2);
+  border-radius: 24px;
+  background: rgba(247, 248, 244, 0.08);
   box-shadow: var(--shadow);
   backdrop-filter: blur(12px);
 }
@@ -104,7 +106,7 @@ button:disabled {
 
 .metric-label {
   display: block;
-  color: rgba(246, 240, 223, 0.66);
+  color: rgba(247, 248, 244, 0.66);
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -119,7 +121,7 @@ button:disabled {
 
 .panel {
   border: 1px solid rgba(246, 240, 223, 0.16);
-  border-radius: 30px;
+  border-radius: 26px;
   background: var(--paper);
   box-shadow: var(--shadow);
 }
@@ -138,7 +140,7 @@ button:disabled {
   justify-content: space-between;
   align-items: start;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .panel-heading h2 {
@@ -146,6 +148,14 @@ button:disabled {
   font-family: "Palatino Linotype", Georgia, serif;
   font-size: 2rem;
   line-height: 1;
+}
+
+.panel-copy {
+  max-width: 46rem;
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .ghost,
@@ -167,8 +177,14 @@ button:disabled {
   color: var(--paper-strong);
 }
 
+.primary:hover:not(:disabled),
+.secondary:hover:not(:disabled),
+.ghost:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
 .secondary {
-  background: #e8dcc2;
+  background: #e8edf1;
   color: var(--ink);
   border: 1px solid var(--line);
 }
@@ -179,7 +195,7 @@ button:disabled {
   margin-bottom: 12px;
   border: 1px solid var(--line);
   border-left: 7px solid var(--accent);
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--paper-strong);
 }
 
@@ -204,9 +220,9 @@ input,
 select,
 textarea {
   width: 100%;
-  border: 1px solid rgba(33, 28, 18, 0.2);
+  border: 1px solid rgba(23, 33, 43, 0.18);
   border-radius: 14px;
-  background: rgba(255, 249, 233, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
   outline: none;
 }
@@ -226,15 +242,15 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(56, 167, 184, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.16);
 }
 
 .icon-button {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #efe5cd;
+  background: #e8edf1;
   color: var(--ink);
   font-size: 1.4rem;
   line-height: 1;
@@ -254,12 +270,12 @@ textarea:focus {
 .plot-frame {
   min-height: 410px;
   border: 1px solid var(--line);
-  border-radius: 26px;
+  border-radius: 22px;
   background:
-    linear-gradient(90deg, rgba(33, 28, 18, 0.05) 1px, transparent 1px),
-    linear-gradient(rgba(33, 28, 18, 0.05) 1px, transparent 1px),
-    #fff9e9;
-  background-size: 22px 22px;
+    linear-gradient(90deg, rgba(23, 33, 43, 0.045) 1px, transparent 1px),
+    linear-gradient(rgba(23, 33, 43, 0.045) 1px, transparent 1px),
+    #ffffff;
+  background-size: 24px 24px;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -290,7 +306,7 @@ textarea:focus {
 
 .key-state.ready {
   color: #145b27;
-  background: rgba(95, 201, 122, 0.18);
+  background: rgba(0, 158, 115, 0.14);
 }
 
 .summary-grid {
@@ -304,7 +320,7 @@ textarea:focus {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff9e9;
+  background: #ffffff;
 }
 
 .stat-card span,
@@ -327,7 +343,7 @@ textarea:focus {
   border: 1px solid var(--line);
   border-radius: 22px;
   overflow: hidden;
-  background: #fff9e9;
+  background: #ffffff;
 }
 
 .table-heading {
@@ -336,6 +352,7 @@ textarea:focus {
   align-items: center;
   padding: 14px;
   border-bottom: 1px solid var(--line);
+  background: #f1f5f7;
 }
 
 .table-heading h3 {
@@ -351,7 +368,7 @@ table {
 th,
 td {
   padding: 10px 14px;
-  border-bottom: 1px solid rgba(33, 28, 18, 0.08);
+  border-bottom: 1px solid rgba(23, 33, 43, 0.08);
   text-align: left;
 }
 
@@ -382,17 +399,17 @@ th {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff9e9;
+  background: #ffffff;
 }
 
 .chat-bubble {
   padding: 12px;
   border-radius: 18px;
-  background: #eee1c6;
+  background: #eef3f6;
 }
 
 .chat-bubble.assistant {
-  background: #dcecee;
+  background: #e4f0f5;
 }
 
 .chat-bubble span {

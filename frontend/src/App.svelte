@@ -21,6 +21,7 @@
   };
 
   const id = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+  const sourceColors = ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00'];
 
   let sources: SourceRow[] = [
     {
@@ -72,7 +73,7 @@
       hasStoredKey = Boolean(settings.has_key);
       keyStorage = settings.storage || '';
     } catch (error) {
-      keyError = error instanceof Error ? error.message : 'Could not load LLM settings';
+      keyError = error instanceof Error ? error.message : 'Could not load analysis assistant settings';
     }
     await generatePlot();
   });
@@ -97,10 +98,11 @@
   }
 
   function itemCount(items: string) {
-    return items
+    const values = items
       .split(/[\n,;\t]+/)
       .map((value) => value.trim())
-      .filter(Boolean).length;
+      .filter(Boolean);
+    return new Set(values).size;
   }
 
   async function generatePlot() {
@@ -189,14 +191,14 @@
 <main class="shell">
   <section class="hero">
     <div>
-      <p class="eyebrow">Svelte UI · async Python analysis · 300 DPI export</p>
+      <p class="eyebrow">Publication figures for exact set intersections</p>
       <h1>ShinyVenn Lab</h1>
-      <p class="lede">Compare up to five biological, product, or cohort sources with exact intersections and a private-key LLM analysis panel.</p>
+      <p class="lede">Prepare clean Venn diagrams and auditable intersection summaries from up to five lists. Counts are exact, percentages use the union as denominator, and exports are designed for manuscript drafting and review.</p>
     </div>
     <div class="hero-card">
-      <span class="metric-label">Union</span>
+      <span class="metric-label">Union size</span>
       <strong>{result?.summary.union_size ?? '—'}</strong>
-      <span class="metric-label">unique items</span>
+      <span class="metric-label">unique items across all sources</span>
     </div>
   </section>
 
@@ -204,44 +206,45 @@
     <aside class="panel source-panel">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">Inputs</p>
-          <h2>Sources</h2>
+          <p class="eyebrow">Data</p>
+          <h2>Source Lists</h2>
+          <p class="panel-copy">Paste identifiers from each experiment, cohort, pathway, or screen. Values are deduplicated within each source before intersections are computed.</p>
         </div>
-        <button class="ghost" on:click={addSource} disabled={sources.length >= 5}>Add</button>
+        <button class="ghost" on:click={addSource} disabled={sources.length >= 5}>Add source</button>
       </div>
 
       {#each sources as source, index (source.id)}
-        <article class="source-card" style={`--accent:${['#de5a6f', '#38a7b8', '#f2b84b', '#5fc97a', '#8b6ff7'][index]}`}>
+        <article class="source-card" style={`--accent:${sourceColors[index]}`}>
           <div class="source-topline">
             <label>
-              <span>Name</span>
+              <span>Source label</span>
               <input bind:value={source.name} maxlength="80" />
             </label>
             <button class="icon-button" on:click={() => removeSource(source.id)} disabled={sources.length <= 1} aria-label="Remove source">×</button>
           </div>
           <label>
-            <span>Items</span>
-            <textarea bind:value={source.items} placeholder="Paste newline, comma, semicolon, or tab separated values" />
+            <span>Identifiers</span>
+            <textarea bind:value={source.items} placeholder="Paste IDs, genes, terms, or sample names. Separate values with line breaks, commas, semicolons, or tabs." />
           </label>
-          <p class="source-count">{itemCount(source.items)} parsed value(s)</p>
+          <p class="source-count">{itemCount(source.items)} unique value(s)</p>
         </article>
       {/each}
 
       <div class="controls">
         <label>
-          <span>Plot label scale</span>
+          <span>Region labels</span>
           <select bind:value={labelMode}>
-            <option value="count_percent">Count and percent</option>
-            <option value="percent">Percent only</option>
-            <option value="count">Count only</option>
+            <option value="count_percent">Counts and percentages</option>
+            <option value="percent">Percentages only</option>
+            <option value="count">Counts only</option>
           </select>
         </label>
         <label>
-          <span>PNG DPI</span>
+          <span>Export resolution</span>
           <input type="number" min="300" max="600" bind:value={dpi} />
         </label>
-        <button class="primary" on:click={generatePlot} disabled={plotLoading}>{plotLoading ? 'Rendering…' : 'Render Venn'}</button>
-        <button class="secondary" on:click={downloadPng} disabled={!result}>Download PNG</button>
+        <button class="primary" on:click={generatePlot} disabled={plotLoading}>{plotLoading ? 'Rendering…' : 'Render figure'}</button>
+        <button class="secondary" on:click={downloadPng} disabled={!result}>Download publication PNG</button>
         {#if plotError}<p class="error">{plotError}</p>{/if}
         {#if downloadError}<p class="error">{downloadError}</p>{/if}
       </div>
@@ -250,16 +253,17 @@
     <section class="panel plot-panel">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">Preview</p>
-          <h2>Venn Plot</h2>
+          <p class="eyebrow">Figure</p>
+          <h2>Publication Preview</h2>
+          <p class="panel-copy">The downloaded PNG contains the figure only. Use the table below for exact region auditing and reporting.</p>
         </div>
-        <span class="pill">{dpi} DPI</span>
+        <span class="pill">{dpi} DPI PNG</span>
       </div>
       <div class="plot-frame">
         {#if result}
           <img src={result.image_png} alt="Generated publication-style Venn plot" />
         {:else}
-          <div class="empty-state">Render a plot to preview it here.</div>
+          <div class="empty-state">Render a figure to preview the export.</div>
         {/if}
       </div>
 
@@ -276,12 +280,12 @@
 
         <div class="table-wrap">
           <div class="table-heading">
-            <h3>Non-empty exact regions</h3>
+            <h3>Intersection Table</h3>
             <span>{topRegions.length} region(s)</span>
           </div>
           <table>
             <thead>
-              <tr><th>Region</th><th>Items</th><th>% Union</th></tr>
+              <tr><th>Non-empty region</th><th>Count</th><th>% of union</th></tr>
             </thead>
             <tbody>
               {#each topRegions as region}
@@ -300,26 +304,27 @@
     <aside class="panel chat-panel">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">LLM</p>
-          <h2>Ask the Result</h2>
+          <p class="eyebrow">Interpretation</p>
+          <h2>Ask About the Result</h2>
+          <p class="panel-copy">Optional analysis assistance can draft plain-language findings, caveats, or follow-up checks from the current summary.</p>
         </div>
-        <span class:ready={hasStoredKey} class="key-state">{hasStoredKey ? 'Key saved' : 'No key'}</span>
+        <span class:ready={hasStoredKey} class="key-state">{hasStoredKey ? 'API key saved' : 'No API key'}</span>
       </div>
 
       <div class="key-box">
         <label>
-          <span>OpenAI-compatible base URL</span>
+          <span>Analysis endpoint</span>
           <input bind:value={apiBaseUrl} />
         </label>
         <label>
-          <span>Model</span>
+          <span>Analysis model</span>
           <input bind:value={model} />
         </label>
         <label>
           <span>API key</span>
           <input type="password" bind:value={apiKey} placeholder={hasStoredKey ? 'Stored locally; paste to replace' : 'Paste key to save locally'} />
         </label>
-        <button class="secondary" on:click={saveKey} disabled={!apiKey.trim()}>Save Key Locally</button>
+        <button class="secondary" on:click={saveKey} disabled={!apiKey.trim()}>Save key</button>
         {#if keyMessage}<p class="success">{keyMessage}</p>{/if}
         {#if keyError}<p class="error">{keyError}</p>{/if}
         {#if keyStorage}<p class="hint">Storage: {keyStorage}. The key is never stored in browser localStorage.</p>{/if}
@@ -327,12 +332,12 @@
 
       <label class="checkbox-row">
         <input type="checkbox" bind:checked={includeRawContext} />
-        <span>Include raw item samples in chat context</span>
+        <span>Include source item samples in chat context</span>
       </label>
 
       <div class="chat-log" aria-live="polite">
         {#if chatMessages.length === 0}
-          <p class="empty-chat">Ask about overlap drivers, unique regions, or which source contributes most to the union.</p>
+          <p class="empty-chat">Ask for a concise interpretation of dominant overlaps, unique regions, or source-specific contributions.</p>
         {/if}
         {#each chatMessages as message}
           <article class:assistant={message.role === 'assistant'} class="chat-bubble">
@@ -344,7 +349,7 @@
       </div>
 
       <form class="chat-form" on:submit|preventDefault={sendChatMessage}>
-        <textarea bind:value={chatInput} placeholder="Ask the LLM to analyze the generated result" />
+        <textarea bind:value={chatInput} placeholder="Ask for an interpretation, caveat, or summary sentence" />
         <button class="primary" disabled={chatLoading || !chatInput.trim()}>{chatLoading ? 'Sending…' : 'Ask'}</button>
       </form>
       {#if chatError}<p class="error">{chatError}</p>{/if}
