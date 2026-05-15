@@ -257,7 +257,7 @@
       </div>
       <div class="plot-frame">
         {#if result}
-          <img src={result.image_png} alt="Generated Venn plot with exact region table" />
+          <img src={result.image_png} alt="Generated publication-style Venn plot" />
         {:else}
           <div class="empty-state">Render a plot to preview it here.</div>
         {/if}

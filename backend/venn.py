@@ -13,12 +13,16 @@ matplotlib.use("Agg")
 from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
 from matplotlib.figure import Figure
 from matplotlib.patches import Ellipse
+from matplotlib import patheffects
 
 from .models import PlotRequest
 
 
 SPLIT_PATTERN = re.compile(r"[\n,;\t]+")
-COLORS = ["#de5a6f", "#38a7b8", "#f2b84b", "#5fc97a", "#8b6ff7"]
+COLORS = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00"]
+TEXT_COLOR = "#17212b"
+MUTED_COLOR = "#56616d"
+BORDER_COLOR = "#c7d0d9"
 
 
 @dataclass(frozen=True)
@@ -169,15 +173,96 @@ def ellipse_specs(source_count: int) -> list[tuple[float, float, float, float, f
     ]
 
 
+def truncate_label(label: str, max_chars: int) -> str:
+    if len(label) <= max_chars:
+        return label
+    return label[: max_chars - 3] + "..."
+
+
+def region_label_positions(source_count: int) -> dict[tuple[int, ...], tuple[float, float]]:
+    if source_count == 1:
+        return {(0,): (0.0, 0.0)}
+    if source_count == 2:
+        return {
+            (0,): (-1.28, 0.0),
+            (1,): (1.28, 0.0),
+            (0, 1): (0.0, 0.0),
+        }
+    if source_count == 3:
+        return {
+            (0,): (0.0, 1.35),
+            (1,): (-1.15, -0.86),
+            (2,): (1.15, -0.86),
+            (0, 1): (-0.5, 0.18),
+            (0, 2): (0.5, 0.18),
+            (1, 2): (0.0, -0.78),
+            (0, 1, 2): (0.0, -0.18),
+        }
+    return {tuple(range(source_count)): (0.0, 0.0)}
+
+
+def draw_region_values(
+    venn_ax: Any,
+    sources: list[NormalizedSource],
+    summary: dict[str, Any],
+) -> None:
+    region_values = {tuple(row["source_names"]): row for row in summary["regions"]}
+    positions = region_label_positions(len(sources))
+    for combo, (x, y) in positions.items():
+        names = tuple(sources[index].name for index in combo)
+        row = region_values.get(names)
+        if not row or row["count"] == 0:
+            continue
+        venn_ax.text(
+            x,
+            y,
+            row["value"],
+            ha="center",
+            va="center",
+            fontsize=10.2 if len(sources) <= 3 else 12,
+            fontweight="bold",
+            color=TEXT_COLOR,
+            zorder=20,
+            bbox={
+                "boxstyle": "round,pad=0.24",
+                "facecolor": "white",
+                "edgecolor": BORDER_COLOR,
+                "linewidth": 0.8,
+                "alpha": 0.94,
+            },
+            path_effects=[patheffects.withStroke(linewidth=2.0, foreground="white")],
+        )
+
+
 def draw_venn_figure(sources: list[NormalizedSource], summary: dict[str, Any], label_mode: str, dpi: int) -> Figure:
-    fig = Figure(figsize=(12.5, 7.4), dpi=dpi, facecolor="#f6f0df")
+    fig = Figure(figsize=(8.4, 6.6), dpi=dpi, facecolor="white")
     canvas = FigureCanvas(fig)
     _ = canvas
-    grid = fig.add_gridspec(1, 2, width_ratios=[1.35, 1.0], wspace=0.08)
-    venn_ax = fig.add_subplot(grid[0, 0])
-    table_ax = fig.add_subplot(grid[0, 1])
 
-    venn_ax.set_facecolor("#fff9e9")
+    fig.text(
+        0.045,
+        0.955,
+        f"{len(sources)}-set Venn diagram",
+        ha="left",
+        va="top",
+        fontsize=16.5,
+        fontweight="bold",
+        color=TEXT_COLOR,
+    )
+    fig.text(
+        0.045,
+        0.912,
+        f"Exact intersections across {summary['union_size']:,} unique item(s); values use the selected label scale.",
+        ha="left",
+        va="top",
+        fontsize=9.4,
+        color=MUTED_COLOR,
+    )
+
+    venn_ax = fig.add_subplot(111)
+    fig.subplots_adjust(left=0.055, right=0.965, top=0.86, bottom=0.105)
+
+    venn_ax.set_facecolor("white")
     venn_ax.set_xlim(-3.35, 3.35)
     venn_ax.set_ylim(-2.65, 2.75)
     venn_ax.set_aspect("equal")
@@ -195,99 +280,36 @@ def draw_venn_figure(sources: list[NormalizedSource], summary: dict[str, Any], l
             angle=angle,
             facecolor=color,
             edgecolor=color,
-            alpha=0.28,
-            linewidth=2.7,
+            alpha=0.22,
+            linewidth=2.1,
+            antialiased=True,
+            zorder=index + 1,
         )
         venn_ax.add_patch(patch)
         set_row = summary["sets"][index]
         venn_ax.text(
             label_x,
             label_y,
-            f"{set_row['name']}\n{set_row['label']}",
+            f"{truncate_label(set_row['name'], 28)}\n{set_row['label']}",
             ha="center",
             va="center",
-            fontsize=10.5,
+            fontsize=9.9,
             fontweight="bold",
-            color="#272316",
-            bbox={"boxstyle": "round,pad=0.38", "facecolor": "#fff9e9", "edgecolor": color, "linewidth": 1.5},
+            color=TEXT_COLOR,
+            zorder=25,
+            bbox={"boxstyle": "round,pad=0.32", "facecolor": "white", "edgecolor": color, "linewidth": 1.1, "alpha": 0.96},
         )
 
-    all_overlap = next(
-        (row for row in summary["regions"] if row["degree"] == len(sources) and row["count"] > 0),
-        None,
-    )
-    if all_overlap:
-        venn_ax.text(
-            0,
-            0,
-            all_overlap["value"],
-            ha="center",
-            va="center",
-            fontsize=13,
-            fontweight="bold",
-            color="#16130c",
-            bbox={"boxstyle": "circle,pad=0.48", "facecolor": "#f6f0df", "edgecolor": "#272316", "linewidth": 1.2},
-        )
+    draw_region_values(venn_ax, sources, summary)
 
-    venn_ax.text(
-        -3.18,
-        2.48,
-        "ShinyVenn Lab",
-        ha="left",
-        va="center",
-        fontsize=20,
-        fontweight="bold",
-        color="#201b12",
-    )
-    venn_ax.text(
-        -3.18,
-        2.22,
-        "Translucent set geometry with exact percentage-scaled intersections",
-        ha="left",
-        va="center",
-        fontsize=9.5,
-        color="#6b6048",
-    )
-
-    table_ax.set_facecolor("#f6f0df")
-    table_ax.axis("off")
-    table_ax.text(0.0, 0.97, "Exact regions", fontsize=17, fontweight="bold", color="#201b12")
-    table_ax.text(
-        0.0,
-        0.92,
-        f"Percent denominator: union = {summary['union_size']} item(s)",
-        fontsize=9.5,
-        color="#6b6048",
-    )
-
-    non_empty_regions = [row for row in summary["regions"] if row["count"] > 0]
-    non_empty_regions.sort(key=lambda row: (-row["count"], row["degree"], row["label"]))
-    y = 0.84
-    for row in non_empty_regions[:18]:
-        label = row["label"]
-        if len(label) > 38:
-            label = label[:35] + "..."
-        table_ax.text(0.0, y, label, fontsize=8.8, color="#272316")
-        table_ax.text(1.0, y, row["value"], ha="right", fontsize=8.8, fontweight="bold", color="#272316")
-        y -= 0.041
-
-    if not non_empty_regions:
-        table_ax.text(0.0, y, "No non-empty exclusive regions", fontsize=9, color="#6b6048")
-    elif len(non_empty_regions) > 18:
-        table_ax.text(
-            0.0,
-            y - 0.01,
-            f"+ {len(non_empty_regions) - 18} more region(s) in the interactive table",
-            fontsize=8.7,
-            color="#6b6048",
-        )
-
-    table_ax.text(
-        0.0,
+    fig.text(
+        0.045,
         0.035,
-        f"PNG rendered at {dpi} DPI. Region counts are exact; ellipse areas are an overlap map, not an area-fit optimizer.",
-        fontsize=8.5,
-        color="#6b6048",
+        f"Note: counts are exact and percentages use the union as denominator. Ellipse geometry is schematic, not area-proportional. PNG rendered at {dpi} DPI.",
+        ha="left",
+        va="bottom",
+        fontsize=7.8,
+        color=MUTED_COLOR,
     )
     return fig
 

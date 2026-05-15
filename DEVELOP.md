@@ -8,6 +8,7 @@
 - Merged `feature/setup-development-policy` into `dev` and deleted the merged feature branch.
 - Added project collaboration rules to `AGENTS.md`, including branching and development-tracking policy.
 - Created this development log so implementation changes, validation steps, and remaining work can be tracked alongside code changes.
+- Started `feature/publication-vennplot` from `dev` to polish generated Venn diagrams for scientific-publication style output.
 
 ## Branching Status
 
@@ -17,8 +18,19 @@
 
 ## Validation
 
-- No application build or syntax validation has been run for this setup-only change.
-- Future code changes should use the Pixi commands documented in `AGENTS.md`.
+- `pixi run check-python` passes after the publication Venn plot renderer changes.
+- `pixi run build-frontend` passes after the publication Venn plot renderer changes.
+- A direct render smoke test with three sources produced PNG bytes and the expected seven exact regions.
+- Future code changes should continue to use the Pixi commands documented in `AGENTS.md`.
+
+## Venn Plot Polish
+
+- Updated the matplotlib Venn renderer to use a cleaner journal-style white canvas instead of a warm app-branded background.
+- Switched set colors to a colorblind-safe scientific palette based on blue, vermillion, green, purple, and orange.
+- Added a publication-style title, subtitle, and technical footnote.
+- Added direct exact-region value labels inside 1-, 2-, and 3-set diagrams where geometry has stable label positions.
+- Kept 4- and 5-set diagrams focused on set labels and the all-set overlap value because other schematic high-order overlaps are too crowded for reliable direct labels.
+- Removed the redundant exact-region table from the exported plot because the app already displays the same data in the `Non-empty exact regions` table.
 
 ## Remaining Work
 
