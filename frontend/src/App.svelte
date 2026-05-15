@@ -44,6 +44,7 @@
   let dpi = 300;
   let result: PlotResult | null = null;
   let plotLoading = false;
+  let plotUpdatedAt = '';
   let plotError = '';
   let downloadError = '';
 
@@ -106,9 +107,11 @@
 
   async function generatePlot() {
     plotLoading = true;
+    plotUpdatedAt = '';
     plotError = '';
     try {
       result = (await createPlot(buildPayload())) as PlotResult;
+      plotUpdatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     } catch (error) {
       plotError = error instanceof Error ? error.message : 'Plot generation failed';
     } finally {
@@ -256,13 +259,23 @@
           <h2>Publication Preview</h2>
           <p class="panel-copy">The downloaded PNG contains the figure only. Use the table below for exact region auditing and reporting.</p>
         </div>
-        <span class="pill">{dpi} DPI PNG</span>
+        <div class="plot-status">
+          <span class="pill">{dpi} DPI PNG</span>
+          {#if plotUpdatedAt && !plotLoading}<span class="updated-pill">Updated {plotUpdatedAt}</span>{/if}
+        </div>
       </div>
-      <div class="plot-frame">
+      <div class:updating={plotLoading} class="plot-frame" aria-busy={plotLoading} aria-live="polite">
         {#if result}
           <img src={result.image_png} alt="Generated publication-style Venn plot" />
         {:else}
           <div class="empty-state">Render a figure to preview the export.</div>
+        {/if}
+        {#if plotLoading}
+          <div class="plot-overlay">
+            <span class="spinner" aria-hidden="true"></span>
+            <strong>{result ? 'Updating figure' : 'Rendering figure'}</strong>
+            <small>Refreshing preview.</small>
+          </div>
         {/if}
       </div>
 

@@ -40,6 +40,7 @@
 - Aligned UI colors with the publication plot palette and shifted the app shell toward a restrained manuscript-preparation visual tone.
 - Removed user-facing references to framework/runtime details and avoided technical marketing copy in primary descriptions.
 - Fixed `Render figure` and PNG download to build the plot payload at action time instead of using a stale reactive payload object.
+- Added a plot-frame spinner overlay during rendering and an `Updated HH:MM:SS` status pill after each successful figure refresh.
 
 ## Remaining Work
 

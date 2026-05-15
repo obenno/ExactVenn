@@ -268,6 +268,7 @@ textarea:focus {
 }
 
 .plot-frame {
+  position: relative;
   min-height: 410px;
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -281,10 +282,70 @@ textarea:focus {
   place-items: center;
 }
 
+.plot-frame.updating img {
+  opacity: 0.42;
+}
+
 .plot-frame img {
   display: block;
   width: 100%;
   height: auto;
+  transition: opacity 180ms ease;
+}
+
+.plot-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  text-align: center;
+  backdrop-filter: blur(3px);
+}
+
+.plot-overlay strong,
+.plot-overlay small {
+  display: block;
+}
+
+.plot-overlay small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(0, 114, 178, 0.18);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+.plot-status {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.updated-pill {
+  border: 1px solid rgba(0, 158, 115, 0.24);
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: rgba(0, 158, 115, 0.1);
+  color: #006b4f;
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .empty-state,
