@@ -63,7 +63,6 @@
 
   $: nonEmptyRegions = result ? result.summary.regions.filter((region) => region.count > 0) : [];
   $: topRegions = [...nonEmptyRegions].sort((a, b) => b.count - a.count || a.degree - b.degree || a.label.localeCompare(b.label));
-  $: payload = buildPayload();
 
   onMount(async () => {
     try {
@@ -109,7 +108,7 @@
     plotLoading = true;
     plotError = '';
     try {
-      result = (await createPlot(payload)) as PlotResult;
+      result = (await createPlot(buildPayload())) as PlotResult;
     } catch (error) {
       plotError = error instanceof Error ? error.message : 'Plot generation failed';
     } finally {
@@ -134,7 +133,7 @@
   async function downloadPng() {
     downloadError = '';
     try {
-      const blob = await downloadPlot(payload);
+      const blob = await downloadPlot(buildPayload());
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

@@ -21,6 +21,7 @@
 - `pixi run check-python` passes after the publication Venn plot renderer changes.
 - `pixi run build-frontend` passes after the publication Venn plot renderer changes.
 - A direct render smoke test with three sources produced PNG bytes and the expected seven exact regions.
+- Browser verification confirmed that editing a source and clicking `Render figure` posts the edited payload and updates the union count.
 - Future code changes should continue to use the Pixi commands documented in `AGENTS.md`.
 
 ## Venn Plot Polish
@@ -38,6 +39,7 @@
 - Clarified input labels, placeholders, buttons, and table headings so users understand deduplication, accepted delimiters, export resolution, and the purpose of the intersection table.
 - Aligned UI colors with the publication plot palette and shifted the app shell toward a restrained manuscript-preparation visual tone.
 - Removed user-facing references to framework/runtime details and avoided technical marketing copy in primary descriptions.
+- Fixed `Render figure` and PNG download to build the plot payload at action time instead of using a stale reactive payload object.
 
 ## Remaining Work
 
