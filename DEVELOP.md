@@ -5,6 +5,7 @@
 - Initialized this directory as a Git repository.
 - Renamed the initial branch from `master` to `main`.
 - Created persistent `main`, `dev`, and `feature/setup-development-policy` branches after the initial commit existed.
+- Merged `feature/setup-development-policy` into `dev` and deleted the merged feature branch.
 - Added project collaboration rules to `AGENTS.md`, including branching and development-tracking policy.
 - Created this development log so implementation changes, validation steps, and remaining work can be tracked alongside code changes.
 
@@ -12,7 +13,7 @@
 
 - Target long-lived branches are `main` for release-ready code and `dev` for integration and pre-release stabilization.
 - Feature work should happen on dedicated feature branches before merging into `dev`.
-- Current setup work is on `feature/setup-development-policy` and should be merged into `dev` before any release merge to `main`.
+- Current setup policy work is integrated on `dev`; `main` remains the release-ready baseline until `dev` is promoted.
 
 ## Validation
 
