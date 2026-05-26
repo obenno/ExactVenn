@@ -1,1 +1,1 @@
-"""Backend package for ShinyVenn Lab."""
+"""Backend package for ExactVenn."""

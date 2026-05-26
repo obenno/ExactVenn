@@ -1,6 +1,8 @@
-# ShinyVenn Lab
+# ExactVenn
 
-ShinyVenn Lab is a Python-backed Venn analysis app with a Svelte frontend. It supports 1-5 input sources, exact intersection summaries, percentage-scaled labels, 300+ DPI PNG export, and an LLM chat panel that analyzes the current result.
+ExactVenn turns up to four private lists into a clear Venn diagram, exact overlap table, and publication-ready PNG. It supports browser-only parsing, percentage-scaled labels, an optional figure title, editable styling, and selected-region TSV export.
+
+Source identifiers stay in the browser. Parsing, exact-region analysis, SVG rendering, and PNG export run client-side without uploading user input to the backend or any external service.
 
 ## Run With Pixi
 
@@ -32,18 +34,18 @@ Open `http://127.0.0.1:8000`.
 Build and run from the pixi image:
 
 ```bash
-docker build -t shinyvenn-lab .
-docker run --rm -p 8000:8000 shinyvenn-lab
+docker build -t exactvenn .
+docker run --rm -p 8000:8000 exactvenn
 ```
 
 Open `http://127.0.0.1:8000`.
 
-## LLM Key Safety
+## Privacy
 
-The frontend never stores API keys in `localStorage` or embeds them in download files. When a user saves a key, the browser sends it to the local backend over the app connection. The backend stores it with the OS keyring when available. If keyring storage is unavailable, it falls back to a user-only permissions file under the local user config directory.
+The backend serves the built frontend and `/api/health` only. Do not add routes that upload source identifiers or selected-region items.
 
-The chat endpoint does not return stored keys, and requests avoid logging secrets. The LLM receives only the result summary by default; users can opt in to include raw source item samples in chat context.
+The assistant panel has been removed from the UI while that workflow is being revised.
 
 ## Data Format
 
-Each source accepts newline, comma, semicolon, or tab separated values. Values are trimmed and deduplicated per source before plotting.
+Each source accepts newline, comma, semicolon, or tab separated values. Values are trimmed and deduplicated per source in the browser before plotting.
