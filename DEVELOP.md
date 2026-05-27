@@ -85,6 +85,11 @@
 - Hardened the Dockerfile for production-style image builds: it now pins a Pixi image version compatible with the current lockfile, dependency layers are cached from lockfiles, frontend dependencies install with `npm ci`, runtime copies only the backend and built frontend assets, the app runs as a non-root `exactvenn` user, and the image includes a `/api/health` container health check.
 - Expanded `.dockerignore` so local reference images, logs, generated frontend assets, virtual environments, and secrets do not enter the Docker build context.
 
+## Identity Assets
+
+- Added an ExactVenn app icon system based on four translucent scientific-palette ellipses converging on a precise central overlap. The editable source is `frontend/public/icon.svg`, with generated PNG variants for favicon, app icon, and manifest use.
+- Linked the icon assets and web manifest from `frontend/index.html`; documented the visual direction in `docs/design/icon-philosophy.md`.
+
 ## Remaining Work
 
 - Privacy requirement: source list data and user inputs must remain fully client-side. Do not upload source identifiers to the FastAPI backend or any LLM endpoint. BYOK assistant requests may send only anonymized aggregate summaries and anonymized locally rendered figures unless the privacy design is explicitly revised.
