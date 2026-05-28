@@ -13,7 +13,9 @@
 - Use `dev` as the integration branch for feature hardening, cross-feature testing, and pre-release stabilization.
 - Create a dedicated feature branch for every new feature, experiment, or substantial change.
 - Develop and validate feature work on its feature branch before merging it into `dev`.
+- Open pull requests from feature branches against `dev`, not `main`.
 - Merge `dev` into `main` only when the accumulated changes are release-ready.
+- Only release-promotion pull requests from `dev` to `main` should target `main`.
 
 ## Development Tracking
 
