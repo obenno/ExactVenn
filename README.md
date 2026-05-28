@@ -40,6 +40,15 @@ docker run --rm -p 8000:8000 exactvenn
 
 Open `http://127.0.0.1:8000`.
 
+Release images are published to GitHub Container Registry when a GitHub release is published:
+
+```bash
+docker pull ghcr.io/obenno/exactvenn:latest
+docker run --rm -p 8000:8000 ghcr.io/obenno/exactvenn:latest
+```
+
+Tagged releases are also available as `ghcr.io/obenno/exactvenn:<version>`. Prereleases do not update `latest`.
+
 ## Privacy
 
 The backend serves the built frontend and `/api/health` only. Do not add routes that upload source identifiers or selected-region items.

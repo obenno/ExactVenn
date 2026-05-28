@@ -84,6 +84,7 @@
 
 - Hardened the Dockerfile for production-style image builds: it now pins a Pixi image version compatible with the current lockfile, dependency layers are cached from lockfiles, frontend dependencies install with `npm ci`, runtime copies only the backend and built frontend assets, the app runs as a non-root `exactvenn` user, and the image includes a `/api/health` container health check.
 - Expanded `.dockerignore` so local reference images, logs, generated frontend assets, virtual environments, and secrets do not enter the Docker build context.
+- Added a GitHub Actions release workflow that builds the Dockerfile with Buildx and publishes images to GitHub Container Registry at `ghcr.io/obenno/exactvenn` when a GitHub release is published. Release tags get version tags; non-prerelease releases also update `latest`.
 
 ## Identity Assets
 
