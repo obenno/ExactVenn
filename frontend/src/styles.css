@@ -37,14 +37,52 @@ textarea {
   font: inherit;
 }
 
+button,
+input,
+select,
+textarea,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 button {
   border: 0;
   cursor: pointer;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background 140ms ease,
+    border-color 140ms ease;
 }
 
 button:disabled {
   cursor: not-allowed;
   opacity: 0.48;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(143, 211, 255, 0.86);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  transform: translateY(-150%);
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: var(--paper-strong);
+  color: var(--ink);
+  box-shadow: 0 16px 36px rgba(8, 18, 28, 0.24);
+  font-weight: 850;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 .shell {
@@ -62,6 +100,24 @@ button:disabled {
   color: var(--paper);
 }
 
+.hero-copy {
+  min-width: 0;
+}
+
+.hero-brand {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.brand-logo {
+  width: clamp(72px, 10vw, 126px);
+  height: clamp(72px, 10vw, 126px);
+  flex: 0 0 auto;
+  border-radius: 28%;
+  box-shadow: 0 18px 48px rgba(8, 18, 28, 0.24);
+}
+
 .hero h1 {
   margin: 0;
   font-family: "Palatino Linotype", Georgia, serif;
@@ -76,6 +132,58 @@ button:disabled {
   color: rgba(247, 248, 244, 0.8);
   font-size: clamp(1.02rem, 1.7vw, 1.25rem);
   line-height: 1.55;
+}
+
+.hero-trust,
+.workflow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-trust {
+  margin-top: 18px;
+}
+
+.hero-trust span,
+.workflow-steps li {
+  border: 1px solid rgba(247, 248, 244, 0.18);
+  border-radius: 999px;
+  background: rgba(247, 248, 244, 0.08);
+  color: rgba(247, 248, 244, 0.76);
+  backdrop-filter: blur(10px);
+}
+
+.hero-trust span {
+  padding: 7px 11px;
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.workflow-steps {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.workflow-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 8px;
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+
+.workflow-steps strong {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(247, 248, 244, 0.9);
+  color: var(--ink);
+  font-size: 0.78rem;
 }
 
 .eyebrow {
@@ -142,6 +250,19 @@ button:disabled {
   margin-bottom: 18px;
 }
 
+.panel-actions {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.source-limit {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
 .panel-heading h2 {
   margin: 0;
   font-family: "Palatino Linotype", Georgia, serif;
@@ -160,12 +281,14 @@ button:disabled {
 .ghost,
 .secondary,
 .primary {
+  min-height: 44px;
   border-radius: 999px;
   padding: 11px 15px;
   font-weight: 850;
 }
 
 .compact {
+  min-height: 36px;
   padding: 7px 11px;
   font-size: 0.78rem;
 }
@@ -179,6 +302,7 @@ button:disabled {
 .primary {
   background: var(--ink);
   color: var(--paper-strong);
+  box-shadow: 0 12px 28px rgba(23, 33, 43, 0.22);
 }
 
 .primary:hover:not(:disabled),
@@ -193,6 +317,12 @@ button:disabled {
   border: 1px solid var(--line);
 }
 
+.action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
 .source-card {
   position: relative;
   padding: 14px;
@@ -201,6 +331,15 @@ button:disabled {
   border-left: 7px solid var(--accent);
   border-radius: 20px;
   background: var(--paper-strong);
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.source-card:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 52%, white);
+  box-shadow: 0 12px 28px rgba(23, 33, 43, 0.08);
 }
 
 .source-topline {
@@ -233,12 +372,12 @@ textarea {
 
 input,
 select {
-  height: 42px;
+  min-height: 44px;
   padding: 0 12px;
 }
 
 input[type="color"] {
-  height: 42px;
+  height: 44px;
   padding: 4px;
 }
 
@@ -262,13 +401,17 @@ textarea:focus {
 }
 
 .icon-button {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: #e8edf1;
   color: var(--ink);
   font-size: 1.4rem;
   line-height: 1;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: #dce5eb;
 }
 
 .source-count {
@@ -280,6 +423,11 @@ textarea:focus {
   display: grid;
   gap: 10px;
   margin-top: 16px;
+}
+
+.controls > .hint {
+  margin: -2px 0 0;
+  line-height: 1.4;
 }
 
 .label-mode-control > span {
@@ -302,7 +450,7 @@ textarea:focus {
 }
 
 .label-mode-switch button {
-  min-height: 34px;
+  min-height: 36px;
   border-radius: 12px;
   background: transparent;
   color: var(--muted);
@@ -409,6 +557,11 @@ textarea:focus {
   overflow: hidden;
   display: grid;
   place-items: center;
+}
+
+.plot-frame:focus-within {
+  border-color: rgba(0, 114, 178, 0.34);
+  box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.1);
 }
 
 .plot-frame.updating .plot-svg {
@@ -595,7 +748,7 @@ textarea:focus {
   margin-top: 16px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  overflow: hidden;
+  overflow-x: auto;
   background: #ffffff;
 }
 
@@ -614,6 +767,7 @@ textarea:focus {
 
 table {
   width: 100%;
+  min-width: 540px;
   border-collapse: collapse;
   font-size: 0.9rem;
 }
@@ -638,6 +792,11 @@ tbody tr:hover {
 tbody tr.selected {
   background: rgba(0, 114, 178, 0.11);
   box-shadow: inset 4px 0 0 var(--accent);
+}
+
+tbody tr:focus-visible {
+  outline: 3px solid rgba(0, 114, 178, 0.22);
+  outline-offset: -3px;
 }
 
 .table-wrap tbody tr {
@@ -744,10 +903,38 @@ th {
 
   .hero {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .hero-brand {
+    align-items: center;
+  }
+
+  .brand-logo {
+    width: 70px;
+    height: 70px;
+    box-shadow: 0 12px 30px rgba(8, 18, 28, 0.22);
   }
 
   .hero-card {
     width: 100%;
+  }
+
+  .panel-heading,
+  .pagination-row,
+  .inspector-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .panel-actions,
+  .plot-status {
+    justify-items: start;
+  }
+
+  .action-row,
+  .control-grid.two-up {
+    grid-template-columns: 1fr;
   }
 
   .panel {

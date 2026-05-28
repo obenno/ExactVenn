@@ -89,6 +89,8 @@
 
 - Added an ExactVenn app icon system based on four translucent scientific-palette ellipses converging on a precise central overlap. The editable source is `frontend/public/icon.svg`, with generated PNG variants for favicon, app icon, and manifest use.
 - Linked the icon assets and web manifest from `frontend/index.html`; documented the visual direction in `docs/design/icon-philosophy.md`.
+- Added the ExactVenn logo to the visible app hero and tightened the main page UX with a workflow step rail, clearer action grouping, list-count affordance, skip link, improved focus/touch states, more descriptive ARIA labels, responsive control stacking, and safer table overflow on narrow screens.
+- Fixed FastAPI static serving so dist-root files such as `/icon.svg`, `/favicon.png`, `/icon-192.png`, and `/site.webmanifest` return their actual assets instead of the SPA fallback HTML.
 
 ## Remaining Work
 

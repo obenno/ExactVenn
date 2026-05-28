@@ -38,6 +38,9 @@ if DIST_DIR.exists():
 async def serve_spa(full_path: str) -> Response:
     if full_path.startswith("api/"):
         raise HTTPException(status_code=404, detail="Not found")
+    requested_file = (DIST_DIR / full_path).resolve()
+    if DIST_DIR in requested_file.parents and requested_file.is_file():
+        return FileResponse(requested_file)
     index_file = DIST_DIR / "index.html"
     if index_file.exists():
         return FileResponse(index_file)

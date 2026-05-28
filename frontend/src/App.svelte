@@ -501,49 +501,71 @@
   }
 </script>
 
+<a class="skip-link" href="#diagram-preview">Skip to diagram preview</a>
+
 <main class="shell">
-  <section class="hero">
-    <div>
-      <p class="eyebrow">Exact overlaps from private lists</p>
-      <h1>ExactVenn</h1>
+  <section class="hero" aria-labelledby="app-title">
+    <div class="hero-copy">
+      <div class="hero-brand">
+        <img class="brand-logo" src="/icon.svg" alt="" aria-hidden="true" />
+        <div>
+          <p class="eyebrow">Exact overlaps from private lists</p>
+          <h1 id="app-title">ExactVenn</h1>
+        </div>
+      </div>
       <p class="lede">Turn up to four lists into a clear Venn diagram, exact intersection table, and publication-ready PNG. Everything runs in your browser, so your identifiers stay local.</p>
+      <div class="hero-trust" aria-label="Key product qualities">
+        <span>Browser-local analysis</span>
+        <span>Exact regions</span>
+        <span>Publication PNG</span>
+      </div>
     </div>
-    <div class="hero-card">
+    <div class="hero-card" aria-live="polite">
       <span class="metric-label">Total unique items</span>
       <strong>{result?.summary.union_size ?? '—'}</strong>
       <span class="metric-label">across all lists</span>
     </div>
   </section>
 
-  <section class="workspace">
-    <aside class="panel source-panel">
+  <ol class="workflow-steps" aria-label="Workflow">
+    <li><strong>1</strong><span>Paste lists</span></li>
+    <li><strong>2</strong><span>Update figure</span></li>
+    <li><strong>3</strong><span>Inspect regions</span></li>
+    <li><strong>4</strong><span>Export PNG or TSV</span></li>
+  </ol>
+
+  <section class="workspace" aria-label="List comparison workspace">
+    <aside class="panel source-panel" aria-labelledby="input-heading">
       <div class="panel-heading">
         <div>
           <p class="eyebrow">Input</p>
-          <h2>Lists to compare</h2>
+          <h2 id="input-heading">Lists to compare</h2>
           <p class="panel-copy">Paste one list per card. Use genes, IDs, sample names, terms, or any text values; duplicates within a list are counted once.</p>
         </div>
-        <button class="ghost" on:click={addSource} disabled={sources.length >= maxSourceCount}>Add list</button>
+        <div class="panel-actions">
+          <span class="source-limit">{sources.length}/{maxSourceCount} lists</span>
+          <button type="button" class="ghost" on:click={addSource} disabled={sources.length >= maxSourceCount}>Add list</button>
+        </div>
       </div>
 
       {#each sources as source, index (source.id)}
-        <article class="source-card" style={`--accent:${plotStyle.fill_colors[index % plotStyle.fill_colors.length]}`}>
+        <article class="source-card" style={`--accent:${plotStyle.fill_colors[index % plotStyle.fill_colors.length]}`} aria-label={`${source.name} input`}>
           <div class="source-topline">
             <label>
               <span>List name</span>
               <input bind:value={source.name} maxlength="80" />
             </label>
-            <button class="icon-button" on:click={() => removeSource(source.id)} disabled={sources.length <= 1} aria-label="Remove list">×</button>
+            <button type="button" class="icon-button" on:click={() => removeSource(source.id)} disabled={sources.length <= 1} aria-label={`Remove ${source.name}`}>×</button>
           </div>
           <label>
             <span>Items</span>
-            <textarea bind:value={source.items} placeholder="Paste one item per line, or separate items with commas, semicolons, or tabs." />
+            <textarea bind:value={source.items} aria-describedby={`source-count-${source.id}`} placeholder="Paste one item per line, or separate items with commas, semicolons, or tabs." />
           </label>
-          <p class="source-count">{itemCount(source.items)} unique item(s)</p>
+          <p class="source-count" id={`source-count-${source.id}`}>{itemCount(source.items)} unique item(s)</p>
         </article>
       {/each}
 
-      <div class="controls">
+      <div class="controls" aria-label="Figure settings">
         <label>
           <span>Title (optional)</span>
           <input bind:value={figureTitle} maxlength="120" placeholder="Leave blank to export without a title" />
@@ -625,18 +647,21 @@
           </label>
         </div>
 
-        <button class="primary" on:click={generatePlot} disabled={plotLoading}>{plotLoading ? 'Rendering...' : 'Update figure'}</button>
-        <button class="secondary" on:click={downloadPng} disabled={!result}>Download PNG</button>
-        {#if plotError}<p class="error">{plotError}</p>{/if}
-        {#if downloadError}<p class="error">{downloadError}</p>{/if}
+        <div class="action-row">
+          <button type="button" class="primary" on:click={generatePlot} disabled={plotLoading}>{plotLoading ? 'Rendering...' : 'Update figure'}</button>
+          <button type="button" class="secondary" on:click={downloadPng} disabled={!result}>Download PNG</button>
+        </div>
+        <p class="hint">Update the figure after changing lists or styling. Downloads use the current settings.</p>
+        {#if plotError}<p class="error" role="alert">{plotError}</p>{/if}
+        {#if downloadError}<p class="error" role="alert">{downloadError}</p>{/if}
       </div>
     </aside>
 
-    <section class="panel plot-panel">
+    <section class="panel plot-panel" aria-labelledby="diagram-preview">
       <div class="panel-heading">
         <div>
           <p class="eyebrow">Output</p>
-          <h2>Diagram preview</h2>
+          <h2 id="diagram-preview">Diagram preview</h2>
           <p class="panel-copy">Review the diagram, inspect exact regions, and download a clean PNG for reports, slides, or manuscripts.</p>
         </div>
         <div class="plot-status">
@@ -649,9 +674,10 @@
           <div class="plot-svg" role="group" aria-label="Generated Venn diagram" bind:this={plotSvgElement}>{@html result.image_svg}</div>
           <div class="plot-hotspots" aria-label="Inspectable overlap regions">
             {#each plotHotspots as hotspot}
-              <button
-                class:selected={selectedRegionId === hotspot.id}
-                class="plot-hotspot"
+                <button
+                  type="button"
+                  class:selected={selectedRegionId === hotspot.id}
+                  class="plot-hotspot"
                 style={hotspot.style}
                 title={`Inspect ${hotspot.label}: ${hotspot.count} item(s)`}
                 aria-label={`Inspect ${hotspot.label}, ${hotspot.count} item(s)`}
@@ -693,7 +719,7 @@
           {/each}
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap" aria-label="Exact overlap regions">
           <div class="table-heading">
             <h3>Exact regions</h3>
             <span>{topRegions.length} region(s)</span>
@@ -721,7 +747,7 @@
           </table>
         </div>
 
-        <div class="table-wrap inspector-wrap">
+        <div class="table-wrap inspector-wrap" aria-label="Selected region item inspector">
           <div class="table-heading inspector-heading">
             <div>
               <h3>Items in selected region</h3>
@@ -729,7 +755,7 @@
             </div>
             <div class="inspector-actions">
               <span>{selectedRegion?.count ?? 0} item(s)</span>
-              <button class="secondary compact" on:click={downloadSelectedItemsTsv} disabled={!selectedRegion || !selectedItems.length}>Download TSV</button>
+              <button type="button" class="secondary compact" on:click={downloadSelectedItemsTsv} disabled={!selectedRegion || !selectedItems.length}>Download TSV</button>
             </div>
           </div>
           {#if selectedRegion}
@@ -748,9 +774,9 @@
                 <div class="pagination-row">
                   <p>Showing {selectedItemPageStart + 1}-{Math.min(selectedItemPageStart + inspectedItemsPerPage, selectedItems.length)} of {selectedItems.length}</p>
                   <div class="pagination-controls" aria-label="Selected region item pagination">
-                    <button class="ghost compact" on:click={() => setSelectedItemPage(selectedItemPage - 1)} disabled={selectedItemPage === 1}>Previous</button>
+                    <button type="button" class="ghost compact" on:click={() => setSelectedItemPage(selectedItemPage - 1)} disabled={selectedItemPage === 1}>Previous</button>
                     <span>Page {selectedItemPage} of {selectedItemPageCount}</span>
-                    <button class="ghost compact" on:click={() => setSelectedItemPage(selectedItemPage + 1)} disabled={selectedItemPage === selectedItemPageCount}>Next</button>
+                    <button type="button" class="ghost compact" on:click={() => setSelectedItemPage(selectedItemPage + 1)} disabled={selectedItemPage === selectedItemPageCount}>Next</button>
                   </div>
                 </div>
               {/if}
